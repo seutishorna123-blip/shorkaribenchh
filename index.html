@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SORKARI BENCH — Members</title>
+<style>
+  :root{--bg:#071226;--card:#0b1420;--muted:#9fb0c0;--accent:#7dd3fc}
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  body{margin:0;background:linear-gradient(180deg,#061021,#071228);color:#e6eef6;padding:18px}
+  .wrap{max-width:980px;margin:0 auto}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:1px}
+  .subtitle{color:var(--muted);font-size:13px}
+  .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+  .loginBox{max-width:680px;margin:0 auto;padding:20px;border-radius:12px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type="text"],input[type="date"],select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px}
+  button{background:var(--accent);border:none;padding:10px 14px;border-radius:8px;cursor:pointer;color:#012;font-weight:700}
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .cols{display:grid;grid-template-columns:1fr 320px;gap:12px}
+  .memberCard{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06))}
+  .avatar{width:80px;height:80px;border-radius:10px;background:#071827;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .meta b{display:block;font-size:17px}
+  .muted{font-size:13px;color:var(--muted);margin-top:6px}
+  .controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+  .small{font-size:13px;padding:6px 10px;border-radius:8px}
+  input[type="file"]{display:none}
+  .notice{background:#082432;padding:10px;border-radius:8px;color:var(--muted);font-size:13px;margin-bottom:10px}
+  footer{margin-top:14px;color:var(--muted);font-size:13px}
+  #calendarModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center}
+  #calendarModal .inner{background:var(--card);padding:20px;border-radius:12px;max-width:360px;width:90%;color:#fff}
+  #calendarModal table{width:100%;border-collapse:collapse;text-align:center;margin-top:10px}
+  #calendarModal td{padding:6px;border-radius:6px}
+  .present{background:#16a34a}
+  .absent{background:#374151}
+  @media (max-width:880px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="logo">SCHOOL GANG — <span style="color:var(--accent)">SORKARI BENCH</span></div>
+    <div class="subtitle">Member login with Name + ID only</div>
+  </div>
+</header>
+
+<main class="card loginBox" id="loginArea">
+  <h2>লগইন</h2>
+  <p class="muted">শুধু তালিকাভুক্ত সদস্যরা লগইন করতে পারবে।</p>
+
+  <div class="notice">
+    <b>নিয়মাবলী:</b><br>
+    1️⃣ শর্কারি বেঞ্চের ভবন 1,2,3,4 এর ভেতরে বসতে হবে।<br>
+    2️⃣ টিম মেম্বারদের মধ্যে মারামারি করা যাবে না।<br>
+    3️⃣ আমাদের সাথেই খেলতে হবে।<br>
+    4️⃣ টিম ছেড়ে অন্য টিমে যাওয়া নিষেধ।<br>
+    5️⃣ সৈন্য (Shoinno) সবসময় টিমকে প্রোটেক্ট করবে।
+  </div>
+
+  <form id="loginForm">
+    <label>নাম</label>
+    <input id="loginName" type="text" required />
+    <label>আইডি</label>
+    <input id="loginId" type="text" required />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+      <button type="submit">Login</button>
+    </div>
+  </form>
+  <div id="loginMsg" class="muted"></div>
+</main>
+
+<section id="dashArea" style="display:none;margin-top:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div><b>Dashboard</b> — <span id="currentRole" class="muted"></span></div>
+    <button id="logoutBtn" class="ghost small">Logout</button>
+  </div>
+
+  <div class="cols">
+    <div class="card" id="profileCard"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b>Members</b>
+      </div>
+      <input id="searchMember" type="text" placeholder="Search..." style="width:100%;padding:6px;border-radius:8px;margin-bottom:8px;background:transparent;color:#fff">
+      <div id="membersList" class="grid"></div>
+    </div>
+  </div>
+</section>
+
+<div id="calendarModal" class="center">
+  <div class="inner">
+    <h3 id="calTitle"></h3>
+    <table id="calendarTable"></table>
+    <div style="text-align:center;margin-top:10px"><button onclick="closeCalendar()">Close</button></div>
+  </div>
+</div>
+
+<input type="file" id="photoFile" accept="image/*" />
+
+<footer class="muted">Attendance system © Sorkari Bench</footer>
+</div>
+
+<script>
+(() => {
+const STORAGE_KEY='sb_members_v5',AUTH_KEY='sb_auth',today=new Date().toISOString().split('T')[0];
+
+const initialMembers=[
+ {name:"Osama",uid:"2507125",role:"Owner",photo:null,attendance:[]},
+ {name:"Rafi",uid:"2507152",role:"Co-Owner",photo:null,attendance:[]},
+ {name:"Nahiyan",uid:"2507106",role:"VIP",photo:null,attendance:[]},
+ {name:"Fahad",uid:"2507100",role:"Member",photo:null,attendance:[]},
+ {name:"Muied",uid:"2507130",role:"Shoinno",photo:null,attendance:[]},
+ {name:"Minhaz",uid:"25071000",role:"Shoinno",photo:null,attendance:[]},
+ {name:"Sabit",uid:"2507119",role:"Member",photo:null,attendance:[]},
+];
+
+let members=loadMembers(),currentUser=null;
+
+const loginArea=document.getElementById('loginArea'),dashArea=document.getElementById('dashArea'),
+loginForm=document.getElementById('loginForm'),loginName=document.getElementById('loginName'),
+loginId=document.getElementById('loginId'),loginMsg=document.getElementById('loginMsg'),
+profileCard=document.getElementById('profileCard'),membersList=document.getElementById('membersList'),
+searchMember=document.getElementById('searchMember'),logoutBtn=document.getElementById('logoutBtn'),
+photoFile=document.getElementById('photoFile'),calendarModal=document.getElementById('calendarModal'),
+calTitle=document.getElementById('calTitle'),calendarTable=document.getElementById('calendarTable');
+
+if(localStorage.getItem(AUTH_KEY)){
+ const u=members.find(x=>x.uid===localStorage.getItem(AUTH_KEY));
+ if(u) loginSuccess(u);
+}
+
+loginForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=loginName.value.trim().toLowerCase(),id=loginId.value.trim();
+ const u=members.find(m=>m.name.toLowerCase()===n && m.uid===id);
+ if(!u){loginMsg.textContent='নাম বা আইডি ভুল';return;}
+ localStorage.setItem(AUTH_KEY,u.uid);
+ loginSuccess(u);
+});
+
+logoutBtn.onclick=()=>{
+ localStorage.removeItem(AUTH_KEY);
+ dashArea.style.display='none';
+ loginArea.style.display='block';
+ currentUser=null;
+};
+
+function loginSuccess(u){
+ currentUser=u;
+ loginArea.style.display='none';
+ dashArea.style.display='block';
+ document.getElementById('currentRole').textContent=u.role;
+ renderProfile(u);
+ renderMembers();
+}
+
+function renderProfile(u){
+ profileCard.innerHTML=`<div class="memberCard">
+ <div class="avatar">${u.photo?`<img src="${u.photo}">`:`<div style='font-size:12px;color:var(--muted)'>No Photo</div>`}</div>
+ <div class="meta"><b>${u.name}</b>
+ <div class="muted">ID: ${u.uid}</div>
+ <div class="muted">Role: ${u.role}</div>
+ <div class="muted">Attendance: ${u.attendance.length} days</div>
+ <div class="controls">
+ <button class="small" onclick="uploadOwnPhoto()">Upload Photo</button>
+ <button class="small" onclick="showCalendar('${u.uid}')">🗓 Calendar</button>
+ </div></div></div>`;
+}
+
+function renderMembers(f=''){
+ membersList.innerHTML='';
+ let list=members.filter(m=>m.name.toLowerCase().includes(f.toLowerCase())||m.uid.includes(f));
+ list.forEach(m=>{
+ const canEdit=currentUser.role==='Owner'||currentUser.role==='Co-Owner';
+ const isToday=m.attendance.includes(today);
+ membersList.innerHTML+=`
+ <div class="memberCard">
+ <div class="avatar">${m.photo?`<img src="${m.photo}">`:`<div style='font-size:12px;color:var(--muted)'>No Photo</div>`}</div>
+ <div class="meta"><b>${m.name}</b>
+ <div class="muted">ID: ${m.uid}</div>
+ <div class="muted">Role: ${m.role}</div>
+ <div class="muted">Attendance: ${m.attendance.length} days</div>
+ <div class="controls">
+ ${canEdit?`<button class="small" onclick="toggleAttendance('${m.uid}')">${isToday?'✔ Present':'✖ Absent'}</button>`:''}
+ <button class="small" onclick="showCalendar('${m.uid}')">🗓 Calendar</button>
+ </div></div></div>`;
+ });
+}
+
+window.toggleAttendance=function(uid){
+ if(!(currentUser.role==='Owner'||currentUser.role==='Co-Owner'))return;
+ const m=members.find(x=>x.uid===uid);
+ if(!m)return;
+ if(m.attendance.includes(today)){
+   m.attendance=m.attendance.filter(d=>d!==today);
+ }else{m.attendance.push(today);}
+ saveMembers();renderMembers();renderProfile(currentUser);
+};
+
+window.uploadOwnPhoto=function(){
+ photoFile.click();
+};
+photoFile.addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=ev=>{
+   currentUser.photo=ev.target.result;
+   saveMembers();renderMembers();renderProfile(currentUser);
+ };
+ r.readAsDataURL(f);
+});
+
+window.showCalendar=function(uid){
+ const m=members.find(x=>x.uid===uid);
+ if(!m)return;
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+ const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
+ calTitle.textContent=`${m.name} — ${now.toLocaleString('bn',{month:'long'})} ${year}`;
+ calendarTable.innerHTML='';
+ let tr='<tr>';
+ for(let i=1;i<=days;i++){
+   const d=`${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+   const cls=m.attendance.includes(d)?'present':'absent';
+   tr+=`<td class="${cls}">${i}</td>`;
+   if(new Date(year,month,i).getDay()===6){calendarTable.innerHTML+=tr+'</tr>';tr='<tr>';}
+ }
+ calendarTable.innerHTML+=tr+'</tr>';
+ calendarModal.style.display='flex';
+};
+
+window.closeCalendar=function(){calendarModal.style.display='none';};
+
+searchMember.oninput=e=>renderMembers(e.target.value);
+
+function saveMembers(){localStorage.setItem(STORAGE_KEY,JSON.stringify(members));}
+function loadMembers(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||initialMembers;}catch{return initialMembers;}}
+})();
+</script>
+</body>
+</html>
